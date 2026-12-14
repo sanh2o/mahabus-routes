@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MahaBus — Maharashtra Bus Network &amp; Schedule Atlas</title>
+  <meta name="description" content="Interactive map and quantitative timetable atlas of 3,884 Maharashtra bus routes (MSRTC, BEST, TMT, PMPML, Zingbus) with 1,065 stops and 13,944 daily departures.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell" id="app">
+    <!-- MINIMALIST TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">MahaBus</span>
+        <span class="brand-sub" id="brandSub">Loading Maharashtra transit network…</span>
+      </div>
+
+      <nav class="nav-pills" aria-label="MahaBus Views">
+        <a href="./" class="active">Network Map</a>
+        <a href="ev.html">EV Layer (2026–45)</a>
+        <a href="ev-paper.html">Research Paper</a>
+      </nav>
+
+      <div class="clock-bar" aria-label="Simulation Time">
+        <button class="pill-btn" id="btnPlay" title="Play / Pause live bus clock (Space)">Pause</button>
+        <div class="clock-readout">
+          <span class="clock-tz">IST</span>
+          <b id="clockVal">08:00</b>
+        </div>
+        <input type="range" id="timeSlider" min="0" max="1439" value="480" aria-label="Time of day (minutes)">
+        <div class="seg" id="speedSeg" title="Clock speed">
+          <button data-spd="10">10×</button>
+          <button data-spd="45" class="active">45×</button>
+          <button data-spd="150">150×</button>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="pill-btn" id="btnTheme" title="Switch Dark / Mineral Light theme">☀ / ☾</button>
+        <button class="pill-btn accent" id="btnGuide" title="Navigation guide &amp; data notes (?)">? Guide</button>
+      </div>
+    </header>
+
+    <!-- METRIC KPI RIBBON -->
+    <section class="kpi-strip" aria-label="Network Metrics">
+      <div class="kpi"><span class="kl">Routes Shown</span><b class="kv" id="kRoutes">—</b><span class="ks" id="kRoutesSub">—</span></div>
+      <div class="kpi"><span class="kl">Buses En Route</span><b class="kv accent" id="kActive">—</b><span class="ks" id="kActiveSub">at current IST</span></div>
+      <div class="kpi"><span class="kl">Daily Departures</span><b class="kv" id="kTrips">—</b><span class="ks" id="kTripsSub">—</span></div>
+      <div class="kpi"><span class="kl">Median Distance</span><b class="kv" id="kDist">—</b><span class="ks" id="kDistSub">—</span></div>
+      <div class="kpi"><span class="kl">Median Duration</span><b class="kv" id="kDur">—</b><span class="ks" id="kDurSub">—</span></div>
+      <div class="kpi"><span class="kl">Avg Headway</span><b class="kv" id="kHw">—</b><span class="ks" id="kHwSub">multi-trip corridors</span></div>
+    </section>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- INTERACTIVE MAP STAGE -->
+      <section class="map-stage" id="mapStage">
+        <canvas id="mapCanvas"></canvas>
+
+        <!-- Region presets & layer chips -->
+        <div class="map-toolbar">
+          <div class="chip-group" id="regionChips">
+            <button class="chip active" data-region="all">All MH</button>
+            <button class="chip" data-region="mmr_pune">Mumbai–Pune</button>
+            <button class="chip" data-region="western">Western MH</button>
+            <button class="chip" data-region="konkan">Konkan</button>
+            <button class="chip" data-region="marathwada">Marathwada</button>
+            <button class="chip" data-region="vidarbha">Vidarbha</button>
+          </div>
+          <div class="chip-group" id="layerChips">
+            <button class="chip active" data-layer="routes">Corridors</button>
+            <button class="chip active" data-layer="buses">Live Buses</button>
+            <button class="chip active" data-layer="stops">Stops</button>
+            <button class="chip" data-layer="colorByFreq" title="Color corridors by daily frequency instead of operator">Heat by Freq</button>
+          </div>
+        </div>
+
+        <!-- Zoom controls -->
+        <div class="zoom-stack">
+          <button id="btnZoomIn" title="Zoom in">+</button>
+          <button id="btnZoomOut" title="Zoom out">−</button>
+          <button id="btnZoomFit" title="Fit all Maharashtra">⤢</button>
+          <button id="btnClearSel" title="Clear active route/stop selection (Esc)" hidden>✕</button>
+        </div>
+
+        <!-- Compact selection pill -->
+        <div class="selection-banner" id="selBanner" hidden></div>
+
+        <!-- Interactive 24h Network Pulse Bar -->
+        <div class="pulse-dock" title="Click any hour bar to jump the IST clock">
+          <div class="pulse-head">
+            <span>24h Departure Pulse</span>
+            <span class="mono" id="pulseMeta">Peak 08:00</span>
+          </div>
+          <div class="pulse-bars" id="pulseBars"></div>
+          <div class="pulse-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+        </div>
+
+        <!-- Minimal Legend -->
+        <div class="map-legend" id="mapLegend">
+          <span class="leg"><i style="background:var(--c-msrtc)"></i>MSRTC</span>
+          <span class="leg"><i style="background:var(--c-priv)"></i>Zingbus</span>
+          <span class="leg"><i style="background:var(--c-muni)"></i>Municipal</span>
+          <span class="leg"><i class="bus-dot"></i>Active Bus</span>
+        </div>
+
+        <div class="tooltip" id="mapTip" hidden></div>
+      </section>
+
+      <!-- RIGHT METRICS & LEDGER PANEL -->
+      <aside class="side-panel">
+        <nav class="panel-tabs" id="panelTabs">
+          <button data-tab="routes" class="active">Routes</button>
+          <button data-tab="inspect">Inspector</button>
+          <button data-tab="analytics">Analytics</button>
+        </nav>
+
+        <!-- TAB 1: ROUTES LEDGER -->
+        <div class="tab-pane" id="pane-routes">
+          <div class="filter-box">
+            <input type="search" id="searchInput" placeholder="Search stop, route, city, ref (e.g. Pune Kolhapur, BEST 256)…" autocomplete="off">
+            <div class="op-chips" id="opChips"></div>
+            <div class="filter-row">
+              <label class="chk"><input type="checkbox" id="chkSched"> Scheduled only</label>
+              <label class="chk"><input type="checkbox" id="chkMapped"> Mapped only</label>
+              <select id="sortSelect" aria-label="Sort routes">
+                <option value="freq">Sort: Frequency</option>
+                <option value="dist">Sort: Distance</option>
+                <option value="dur">Sort: Duration</option>
+                <option value="first">Sort: Earliest Bus</option>
+                <option value="name">Sort: A → Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="list-meta">
+            <span id="listCount">—</span>
+            <span class="muted">Click any row to isolate on map</span>
+          </div>
+          <div class="route-list" id="routeList"></div>
+          <div class="pager" id="pager" hidden>
+            <button class="pill-btn" id="btnMore">Load more routes</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: STOP / ROUTE INSPECTOR -->
+        <div class="tab-pane" id="pane-inspect" hidden>
+          <div id="inspectBody" class="inspect-body">
+            <div class="empty-state">
+              <b>Click any bus stand or highway corridor on the map</b>
+              <p>Inspect full departure timetables, live next-bus countdowns, headway gaps, highway distance, implied speed, and all radiating routes from any of the 1,065 bus stands.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: NETWORK ANALYTICS -->
+        <div class="tab-pane" id="pane-analytics" hidden>
+          <div id="analyticsBody" class="analytics-body"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- BUILT-IN ORIENTATION GUIDE MODAL -->
+  <div class="modal-bg" id="guideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="mono kicker">MAHABUS · ORIENTATION</span>
+          <h2 id="guideHeading">How to Explore the Maharashtra Bus Atlas</h2>
+        </div>
+        <button class="pill-btn" id="btnGuideClose">✕ Close</button>
+      </div>
+      <p class="modal-lead">
+        A fast, zero-backend transit cartography and schedule atlas covering <b>3,884 routes</b> (2,890 MSRTC + 895 municipal + 99 Zingbus), <b>1,065 geocoded bus stands</b>, and <b>13,944 daily departures</b> across Maharashtra.
+      </p>
+      <div class="modal-grid">
+        <div class="m-box">
+          <h3>Map &amp; Live Clock</h3>
+          <ul>
+            <li><b>Pan &amp; Zoom:</b> Drag the map, scroll to zoom, or click regional presets (Mumbai–Pune, Konkan, Marathwada, Vidarbha).</li>
+            <li><b>Click a bus stand dot:</b> Isolates all outgoing &amp; incoming routes from that hub and opens a live Departure Board.</li>
+            <li><b>Click a corridor line or bus:</b> Shows the full departure schedule, headway gaps, distance, duration, and speed.</li>
+            <li><b>24h Pulse Bar:</b> Click any hour (<code>00</code>–<code>23</code>) at the bottom-left to jump the IST clock and watch live bus density shift.</li>
+          </ul>
+        </div>
+        <div class="m-box">
+          <h3>Controls &amp; Shortcuts</h3>
+          <ul>
+            <li><kbd>Space</kbd> — Play / Pause live IST bus clock</li>
+            <li><kbd>Esc</kbd> — Clear route/stop selection or close guide</li>
+            <li><kbd>?</kbd> — Open / close this guide</li>
+            <li><b>Heat by Freq:</b> Recolors highway arteries from low-frequency rural links to high-frequency trunk corridors.</li>
+            <li><b>Routes tab:</b> Multi-word search matches both origin and destination (e.g. <code>pune nashik</code> or <code>ratnagiri</code>).</li>
+          </ul>
+        </div>
+      </div>
+      <p class="modal-note">
+        <b>Data provenance &amp; caveats:</b> MSRTC routes &amp; departures come from <code>reclaimchennai/India_GTFS</code> (Nov 2026 Marathi OCR of MSRTC's 31 divisional bus-stand timetable PDFs; departure times are OCR-extracted, arrival durations &amp; highway distances are OSRM-derived estimates, and occasional OCR typos may exist). Municipal routes (BEST, TMT, PMPML, MBMT) are from OpenStreetMap (© OSM contributors, ODbL 1.0); private intercity schedules are from Zingbus. Provided as-is for educational/research exploration.
+      </p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electrifying Maharashtra’s State Bus Network (2026–2045) — MahaBus Research Monograph</title>
+  <meta name="description" content="A 20-year quantitative techno-economic roadmap for electrifying MSRTC and Maharashtra bus routes using 2030 LFP cost curves, Western Ghats regenerative physics, daytime solar charging, and battery swapping.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0..72,400;0..72,500;0..72,600;1..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ev-paper.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">MahaBus</span>
+      <span class="brand-tag">RESEARCH MONOGRAPH</span>
+    </div>
+
+    <nav class="nav-pills" aria-label="MahaBus Views">
+      <a href="./">Network Map</a>
+      <a href="ev.html">EV Layer (2026–45)</a>
+      <a href="ev-paper.html" class="active">Research Paper</a>
+    </nav>
+
+    <button class="pill-btn accent" onclick="window.print()">Print / Save PDF</button>
+  </header>
+
+  <div class="page-wrap">
+    <!-- STICKY SECTION NAV -->
+    <aside class="toc-rail" aria-label="Paper Contents">
+      <div class="toc-title">Monograph Contents</div>
+      <ol class="toc-list">
+        <li><a href="#abstract">Abstract &amp; Key Numbers</a></li>
+        <li><a href="#provenance">1. Data Provenance &amp; Disclaimer</a></li>
+        <li><a href="#economics">2. MSRTC Unit Economics (2026–2030)</a></li>
+        <li><a href="#pillars">3. Predictability &amp; Western Ghats Physics</a></li>
+        <li><a href="#rural">4. Cost-Conscious Rural Tradeoffs</a></li>
+        <li><a href="#parallels">5. Indian Railways, China LFP &amp; India</a></li>
+        <li><a href="#bottlenecks">6. Institutional Bottlenecks</a></li>
+        <li><a href="#roadmap">7. 20-Year Phased Roadmap &amp; Swap Hubs</a></li>
+        <li><a href="#side-effects">8. Environmental Co-Benefits (Side Effects)</a></li>
+        <li><a href="#sources">9. Verified Sources &amp; References</a></li>
+      </ol>
+      <div class="toc-cta">
+        <a href="ev.html" class="pill-btn accent" style="display:block;text-align:center;text-decoration:none;">Open Interactive EV Map →</a>
+      </div>
+    </aside>
+
+    <!-- MAIN PUBLISHABLE PAPER -->
+    <article class="paper">
+      <span class="paper-kicker">MahaBus Techno-Economic Working Paper · Series 2026-01</span>
+      <h1>Electrifying Maharashtra’s Public Bus Network (2026–2045): Predictability, Ghat Physics, and Lifecycle Economics from MSRTC’s Point of View</h1>
+      <p class="subtitle">
+        A route-level simulation of 3,884 Maharashtra bus corridors demonstrating why high upfront electric-bus capital cost is systematically negated by energy and maintenance savings over a 10–20 year phased rollout—and how Indian cost-conscious tradeoffs can bring even subsidized rural routes onto electric traction.
+      </p>
+
+      <div class="meta-row">
+        <span><b>Dataset:</b> MahaBus Atlas (3,884 routes · 1,065 stands · 13,944 daily departures)</span>
+        <span><b>Horizon:</b> 2026–2045 (4 Phases)</span>
+        <span><b>Baseline Range:</b> 300 km nominal LFP</span>
+        <span><b>Primary Lens:</b> MSRTC Operational Cashflow</span>
+      </div>
+
+      <!-- ABSTRACT -->
+      <div class="abstract-box" id="abstract">
+        <h2>Abstract</h2>
+        <p>
+          Public debates over electric buses in India routinely focus on air quality or upfront sticker shock while overlooking the two operational fundamentals that decide state transport finances: <b>schedule predictability</b> and <b>terrain physics</b>. Analyzing 3,884 Maharashtra bus routes (~8,240 estimated physical buses running ~2.25 million km/day across MSRTC, BEST, TMT, PMPML, and Zingbus), we find that <b>84.0% of all routes (3,261 corridors)</b>—and <b>81.2% of MSRTC’s 2,890 routes</b>—already fall within a conservative <b>300 km single-charge envelope</b>. Furthermore, <b>717 routes (~1,548 buses)</b> cross the Sahyadri / Western Ghats escarpment, where diesel mileage collapses (~3.3 km/L) and clutch/brake wear spikes, whereas electric traction recovers 18–22% energy via regenerative braking. Using BloombergNEF’s projected 2030 LFP battery pack trajectory ($88/kWh global average; ~₹96 lakh 12m e-bus CapEx vs. ~₹48 lakh locally manufactured Indian diesel bus), high-utilization trunk and Ghat routes pay back their ₹48 lakh capital spread in <b>2.6–3.8 years</b> on fuel and maintenance savings alone. For low-fare, subsidized rural routes, viability is achieved not through heroic battery sizes, but through pragmatic tradeoffs acceptable to cost-conscious Indian passengers: smaller 190 kWh packs paired with a routine <b>20-minute highway refreshment halt</b>, divisional <b>Battery Swapping (BaaS)</b>, <b>daytime solar depot charging (09:00–17:00)</b>, and cascading 8-year-old trunk packs into rural depots. Environmental and carbon gains are real—displacing up to ~180 million litres of diesel annually—but are treated strictly as <b>secondary side effects</b> of a sound fiscal and industrial strategy modeled on Indian Railways’ 99.6% broad-gauge electrification.
+        </p>
+      </div>
+
+      <!-- KEY FIGURES GRID (hydrated dynamically too) -->
+      <div class="stat-grid" id="paperStats">
+        <div class="stat-card">
+          <span class="sl">Routes ≤ 300 km</span>
+          <span class="sv" id="stUnder300">84.0%</span>
+          <span class="ss" id="stUnder300Sub">3,261 / 3,884 routes (81.2% MSRTC)</span>
+        </div>
+        <div class="stat-card">
+          <span class="sl">Estimated Fleet</span>
+          <span class="sv" id="stFleet">8,240</span>
+          <span class="ss" id="stFleetSub">2.25M km/day across Maharashtra</span>
+        </div>
+        <div class="stat-card">
+          <span class="sl">Western Ghats Advantage</span>
+          <span class="sv" id="stGhat">717</span>
+          <span class="ss" id="stGhatSub">1,548 buses on Sahyadri hill passes</span>
+        </div>
+        <div class="stat-card">
+          <span class="sl">Phase 1 Immediate Win</span>
+          <span class="sv" id="stP1">42.8%</span>
+          <span class="ss" id="stP1Sub">3,528 buses · 72.1M L/yr diesel</span>
+        </div>
+      </div>
+
+      <!-- SECTION 1 -->
+      <section class="sec" id="provenance">
+        <h2>1. Data Provenance &amp; Methodological Disclaimer</h2>
+        <p>
+          India lacks a single real-time, machine-readable GTFS feed covering all state road transport undertakings (SRTUs). Rather than wait for perfect government open data, the MahaBus network graph aggregates the best publicly verifiable route and timetable datasets available for Maharashtra as of 2026:
+        </p>
+        <ul>
+          <li><b>MSRTC Intercity &amp; District Network (2,890 routes; 13,629 daily departures):</b> Extracted from <code>reclaimchennai/India_GTFS</code>, which performed Marathi OCR across <b>319 legible timetable pages out of 614 divisional bus-stand PDFs</b> published by MSRTC across 31 divisions. Departure timestamps are OCR-derived from official depot schedules; highway distances and runtimes are estimated via Open Source Routing Machine (OSRM) road geometry.</li>
+          <li><b>Municipal Urban Fleets (895 routes across BEST, TMT, PMPML, MBMT, Chalo):</b> Derived from OpenStreetMap public-transport relations (© OpenStreetMap contributors, ODbL 1.0). Because OSM relations do not carry headway timetables, urban routes are modeled at a conservative WRI India benchmark of 2 buses/route and 195 km/bus/day for aggregate fleet sizing.</li>
+          <li><b>Private Intercity Benchmark (99 Zingbus routes; 315 daily departures):</b> Captured from published intercity timetables serving Mumbai, Pune, Nashik, Kolhapur, Nagpur, and Chhatrapati Sambhajinagar to cross-check premium expressway corridors.</li>
+        </ul>
+
+        <div class="callout warn">
+          <span class="callout-title">Explicit Data Completeness Disclaimer</span>
+          Because 295 of MSRTC’s 614 divisional PDF pages were illegible or image-corrupted during OCR—and because MSRTC’s operational fleet stands at ~14,800–16,200 buses versus the ~8,240 buses reconstructed across our 3,884 mapped corridors—this dataset represents roughly <b>50–55% of Maharashtra’s physical public bus fleet</b>. Route distances, fleet allocations, and ₹/km TCO figures are therefore <b>reasonably indicative for strategic corridor prioritization and policy modeling, not an exhaustively audited MSRTC balance sheet</b>. Occasional OCR stop-name quirks may persist in raw depot records.
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="sec" id="economics">
+        <h2>2. Unit Economics from MSRTC’s Point of View (2026 vs. 2030)</h2>
+        <p>
+          For MSRTC—a cash-constrained state carrier operating thousands of rural and semi-urban buses alongside profitable intercity trunks—the single hardest barrier to electrification is the <b>upfront capital spread</b>. India’s domestic commercial-vehicle supply chain (Tata Motors, Ashok Leyland, Eicher) builds rugged 12-metre diesel chassis locally at unmatched global cost efficiency (<b>~₹45–48 lakh</b>). By contrast, a comparable 300 km LFP electric bus is assembled locally using imported Chinese battery cells and power electronics, putting 2026 CapEx near <b>₹1.25–1.40 crore</b>—a ~2.8× upfront sticker premium.
+        </p>
+        <p>
+          Yet a bus is not bought to sit in a depot; it runs <b>220 to 420 km/day for 12 years</b> (roughly <b>0.85 to 1.4 million lifetime kilometres</b>). At MSRTC’s disclosed fleet diesel efficiency of <b>~4.0 km/L</b> (dropping to <b>~3.3 km/L</b> on Western Ghats climbs) and Maharashtra diesel near <b>₹92/L</b>, a diesel bus burns <b>₹23.0 to ₹27.9 per km in imported fuel alone</b>, plus ~₹9.6–11.8/km in engine, clutch, gearbox, and exhaust maintenance. An electric bus consuming ~1.12 kWh/km (or ~0.94 kWh/km net on Ghat routes with regeneration) charged at a blended grid + daytime-solar depot rate of <b>₹5.4/kWh</b> spends just <b>₹5.1–6.0/km on energy</b> and ~₹4.6/km on maintenance.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cost Component (12m Bus, 12-Yr Life)</th>
+                <th class="num">Local Diesel (MSRTC)</th>
+                <th class="num">EV 2026 (Grid)</th>
+                <th class="num">EV 2030 Base (Blend Solar)</th>
+                <th class="num">EV 2035 Rural (Swap / 2nd-Life)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Upfront Bus CapEx (₹ Lakh)</b></td>
+                <td class="num">₹48 L</td>
+                <td class="num">₹135 L</td>
+                <td class="num">₹96 L</td>
+                <td class="num">₹65–78 L</td>
+              </tr>
+              <tr>
+                <td>Battery Pack Cost Anchor (BNEF LFP)</td>
+                <td class="num">—</td>
+                <td class="num">~$95–117/kWh</td>
+                <td class="num">~$68–88/kWh</td>
+                <td class="num">~$55–71/kWh</td>
+              </tr>
+              <tr>
+                <td>Fuel / Electricity Cost (₹/km, flat)</td>
+                <td class="num">₹23.0</td>
+                <td class="num">₹8.7</td>
+                <td class="num">₹6.0</td>
+                <td class="num">₹4.7 (Day Solar)</td>
+              </tr>
+              <tr>
+                <td>Fuel / Electricity Cost (₹/km, Ghat)</td>
+                <td class="num">₹27.9</td>
+                <td class="num">₹7.3</td>
+                <td class="num">₹5.1</td>
+                <td class="num">₹4.0</td>
+              </tr>
+              <tr>
+                <td>Maintenance &amp; Spares (₹/km)</td>
+                <td class="num">₹9.6 (₹11.8 Ghat)</td>
+                <td class="num">₹4.8</td>
+                <td class="num">₹4.6</td>
+                <td class="num">₹4.4</td>
+              </tr>
+              <tr>
+                <td>Amortized CapEx (₹/km @ 280 km/d)</td>
+                <td class="num">₹4.5</td>
+                <td class="num">₹12.6</td>
+                <td class="num">₹8.9</td>
+                <td class="num">₹6.5–7.3</td>
+              </tr>
+              <tr>
+                <td><b>Total TCO (₹/km, flat trunk)</b></td>
+                <td class="num"><b>₹37.1</b></td>
+                <td class="num"><b>₹26.1</b></td>
+                <td class="num"><b>₹19.5</b></td>
+                <td class="num"><b>₹16.4</b></td>
+              </tr>
+              <tr>
+                <td><b>Simple CapEx-Gap Payback</b></td>
+                <td class="num">Baseline</td>
+                <td class="num">4.9 yrs</td>
+                <td class="num"><b>2.7 yrs</b></td>
+                <td class="num"><b>1.6–2.3 yrs</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg id="paperCashflowSvg" viewBox="0 0 720 235" style="width:100%;height:auto;display:block;" aria-label="12-year cumulative cost comparison Diesel vs 2026 EV vs 2030 EV"></svg>
+          <figcaption class="fig-cap">
+            <b>Figure 1 — 12-Year Cumulative Total Cost per Bus (280 km/day, 320 operating days/yr):</b> Although locally manufactured Indian diesel starts ₹48–87 lakh cheaper on Day 1, its steep ₹32.6/km OpEx slope causes 2030 EV buses to break even around <b>Year 2.7</b> and finish Year 12 roughly <b>₹1.8–1.9 crore cheaper per bus</b>. Even at 2026 prices, high-utilization trunks break even under 5 years.
+          </figcaption>
+        </figure>
+
+        <div class="callout info">
+          <span class="callout-title">Real-World Proof Already Operating: Mumbai–Pune e-Shivneri</span>
+          This is no longer theoretical. MSRTC’s AC electric <b>e-Shivneri</b> corridor on the Mumbai–Pune Expressway already runs on a Gross Cost Contract (GCC) wet-lease rate of roughly <b>₹57/km</b> against average passenger revenue exceeding <b>₹70/km</b>—proving that high-predictability, high-utilization intercity corridors generate positive operating cashflow even at 2025–2026 battery prices. Similarly, CESL and PM-eBus Sewa tenders have discovered 12m urban GCC rates of <b>₹65–75/km</b> (all-in including driver, bus, depot charging, and finance) before deducting the ₹24/km central assistance.
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="sec" id="pillars">
+        <h2>3. The Two Under-Explored Pillars in India: Predictability &amp; Western Ghats Physics</h2>
+        <p>
+          Consumer EV anxiety revolves around unpredictable road trips. State bus operations are the exact opposite: <b>buses run the same kilometres between the same bus stands at the same hours, 365 days a year</b>. In Maharashtra, two structural advantages stand out across our dataset yet remain rarely quantified in policy briefings:
+        </p>
+
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Pillar A: Schedule Predictability</h4>
+            <p>
+              <b>84.0% of all mapped routes (3,261 corridors)</b> and <b>81.2% of MSRTC routes (2,348 corridors)</b> are ≤300 km one-way. Even more striking, short-to-medium district links (≤140 km) complete a full outbound-and-return cycle on a single overnight or midday charge. Predictable duty cycles allow depots to right-size batteries (avoiding paying for unused kWh) and lock in cheap off-peak or daytime solar power contracts.
+            </p>
+          </div>
+          <div class="mini-card">
+            <h4>Pillar B: Western Ghats / Sahyadri Physics</h4>
+            <p>
+              Our spatial scan identifies <b>717 routes (~1,548 buses)</b> crossing Bor/Tamhini, Kasara/Thal, Varandha/Kumbharli, Amba/Phonda, Amboli, and hill stations like Mahabaleshwar, Panchgani, Lonavala, and Igatpuri. On steep gradients, diesel mileage drops from 4.0 to ~3.3 km/L, clutches burn out, and brakes overheat. Electric buses deliver instant low-RPM torque uphill and recover <b>18–22% net energy downhill</b> via regenerative braking, slashing both energy bills and workshop downtime.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="sec" id="rural">
+        <h2>4. Making Low-Ticket, Subsidized Rural Routes Work: Cost-Conscious Indian Tradeoffs</h2>
+        <p>
+          Premium corridors like Mumbai–Pune or Pune–Nashik are the easy win. The harder question for MSRTC is its social-obligation network: low-fare <i>Lal Pari</i> (ordinary) buses serving talukas across Marathwada, Vidarbha, Khandesh, and interior Konkan where ticket yields are modest, daily bus utilization is lower (160–220 km/day), and paying ₹1.35 crore upfront for a 350 kWh battery bus would crush depot finances.
+        </p>
+        <p>
+          Rather than waiting for magical ultra-cheap 500 km batteries, MSRTC can unlock subsidized routes over Phases 2–3 (2030–2039) through <b>four practical tradeoffs that fit Indian passenger behavior and depot real estate</b>:
+        </p>
+        <ol>
+          <li><b>Smaller 190 kWh Packs + The 20-Minute Chai-Stop Opportunity Charge:</b> Indian highway and district bus passengers already expect a 15–25 minute refreshment halt at MSRTC bus stands or authorized highway food plazas. Fitting rural buses with a smaller 190 kWh LFP pack cuts vehicle CapEx by <b>~22%</b>; a single 20-minute 150–180 kW top-up during the scheduled passenger break restores ~55–75 km of range, effortlessly covering 240–300 km rural duties without carrying dead battery weight.</li>
+          <li><b>Battery Swapping (BaaS) at Divisional Hubs:</b> Decoupling the battery (~34% of bus cost) into a Battery-as-a-Service (BaaS) pool removes the sharpest CapEx sting from MSRTC’s balance sheet. Automated 6-minute LFP swaps at 18 high-traffic divisional stands (Solapur, Ahilyanagar, Pune, Malkapur, Indapur, Kolhapur, Amravati, etc.) eliminate charger wait times on 280–450 km corridors and let one shared bank of batteries charge slowly on cheap daytime solar while buses keep rolling.</li>
+          <li><b>Daytime Solar Depot Charging (09:00–17:00):</b> MSRTC owns vast, unshaded concrete bus-stand yards and depot roofs across sunny Maharashtra. Under MSEDCL’s 2025–2026 Multi-Year Tariff (MYT), the Time-of-Day <b>Solar Hours (09:00–17:00) rebate rose to ₹0.85/kWh</b>, while captive rooftop / open-access solar delivers power at <b>₹3.8–4.8/kWh</b>—roughly half of peak grid tariffs (₹7.8–9.2/kWh). Scheduling split-shift rural buses and BaaS spare packs to charge between 10:00 and 16:00 turns sunshine directly into lower bus fares.</li>
+          <li><b>2nd-Life Cascading from Trunk to Rural Depots:</b> After 7–8 years on high-intensity Mumbai–Pune or Ghat express routes (~750,000+ km), an LFP battery still retains ~72–78% State of Health (SoH)—too tight for a 300 km express run, but completely adequate for a 150 km rural taluka shuttle. Cascading depreciated trunk packs into Phase 3 rural chassis slashes rural battery cost by ~60–65%, mirroring how MSRTC already cascades older highway buses to rural depots today.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="sec" id="parallels">
+        <h2>5. Strategic Parallels: Indian Railways Electrification, China’s LFP Scale &amp; India’s Replication Path</h2>
+        <p>
+          India does not need to look abroad for proof that capital-intensive public-transport electrification pays off in a cost-sensitive developing economy. <b>Indian Railways</b> just executed the largest transport electrification sprint in human history: reaching roughly <b>99.6% electrification across its 70,500+ route-km broad-gauge network by mid-2026</b>. The fiscal outcome was decisive—annual railway diesel consumption fell <b>63%</b>, from <b>293 crore litres in FY2015–16 to 108 crore litres in FY2024–25</b>, saving ~185 crore litres of imported diesel every year while cutting locomotive maintenance and boosting acceleration on gradients.
+        </p>
+        <p>
+          State bus electrification follows the exact same economic logic—replacing recurring imported diesel outflow with upfront domestic electrical capital—but with one critical industrial difference: <b>batteries replace overhead catenary wires</b>.
+        </p>
+        <ul>
+          <li><b>China’s LFP Scale Engine:</b> Over the last decade, China industrialized Lithium Iron Phosphate (LFP)—cobalt-free, thermally safe, 3,000–5,000 cycle chemistry—driving global battery pack averages down to <b>$108/kWh in 2025</b> (with Chinese LFP packs near <b>$81–88/kWh</b>), per BloombergNEF. Despite a modest 2026 rebound to ~$117/kWh (India ~$121/kWh) on grid-storage demand and Chinese VAT rebate adjustments, BNEF projects packs hitting <b>$88/kWh by 2030</b> (LFP ~$68–75/kWh) and <b>$71/kWh by 2035</b>.</li>
+          <li><b>India’s Honest Replication Reality:</b> India’s ₹18,100 crore <b>ACC PLI scheme</b> targets 50 GWh of domestic cell manufacturing, yet actual operational capacity in 2026 sits near ~1–2.5 GWh as gigafactories ramp up. Consequently, India currently <i>manufactures</i> diesel buses end-to-end domestically, while mostly <i>assembling</i> electric buses around imported Chinese LFP cells. A phased 10–20 year rollout allows MSRTC to capture immediate GCC/trunk wins now without over-paying at 2026 CapEx for its entire rural fleet—letting 2030–2035 LFP price drops and domestic cell localization absorb the bulk of the fleet replacement.</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section class="sec" id="bottlenecks">
+        <h2>6. Institutional Bottlenecks: No Sugar-Coating</h2>
+        <p>
+          If the spreadsheet arithmetic is this compelling, why hasn’t MSRTC already electrified half its fleet? Any serious Indian policy roadmap must state the non-technical bottlenecks bluntly:
+        </p>
+        <ul>
+          <li><b>Old-Fashioned Depot Inertia &amp; Risk Aversion:</b> State transport workshops have spent 75 years mastering diesel mechanics. Electric buses require high-voltage diagnostics, depot transformer upgrades with MSEDCL, and route-scheduling software rather than paper registers. Without dedicated depot retraining and clear SLA accountability, legacy leadership defaults to familiar diesel procurements.</li>
+          <li><b>Corruption, Diesel Pilferage &amp; Spare-Parts Leakage:</b> Diesel buses carry a well-known informal economy around fuel pilferage, lubricants, frequent clutch/filter replacement, and decentralized parts purchasing. Electric buses have ~60–70% fewer moving parts and digitally metered kWh charging—which directly threatens entrenched leakage streams and creates quiet internal resistance to electrification and GCC contracts.</li>
+          <li><b>The Local-Diesel vs. Assembled-EV CapEx Spread:</b> Because upfront budgets are approved annually by state finance departments while fuel savings accrue over 12 years, a ₹48 lakh local diesel bus looks “cheaper” to a short-term fiscal officer than a ₹96–135 lakh EV bus—even when the diesel bus costs ₹1.8 crore more over its lifetime. Shifting procurement to transparent <b>Gross Cost Contracts (GCC)</b> or sovereign green-bond leasing converts CapEx into predictable per-km OpEx and neutralizes sticker shock.</li>
+          <li><b>Grid Connection Bottlenecks:</b> Charging 40 buses at a divisional depot requires 2–4 MW of dedicated feeder capacity. Coordinating HT lines with MSEDCL frequently lags bus delivery by 6–18 months unless depot civil/electrical work is tendered 18 months ahead of vehicle arrival.</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section class="sec" id="roadmap">
+        <h2>7. 20-Year Phased Implementation Roadmap (2026–2045) &amp; Priority Swap/Solar Hubs</h2>
+        <p>
+          Rather than a disruptive “big bang” mandate, our simulation sequences all 3,884 Maharashtra routes into four pragmatic 5-year waves based on route predictability, distance, Ghat physics, and falling LFP CapEx:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Phase &amp; Window</th>
+                <th>Strategic Focus</th>
+                <th class="num">Routes</th>
+                <th class="num">Est. Buses</th>
+                <th class="num">Fleet %</th>
+                <th class="num">Daily km</th>
+                <th class="num">Diesel Displaced</th>
+              </tr>
+            </thead>
+            <tbody id="phaseTableBody">
+              <!-- Hydrated dynamically from mahabus_ev.json -->
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg id="phaseChartSvg" viewBox="0 0 720 190" style="width:100%;height:auto;display:block;" aria-label="4-Phase Fleet and Diesel Displacement Chart"></svg>
+          <figcaption class="fig-cap">
+            <b>Figure 2 — 20-Year Fleet Replacement &amp; Diesel-Displacement Curve (2026–2045):</b> Phases 1 &amp; 2 alone (2026–2034) electrify <b>70.7% of Maharashtra’s mapped bus fleet</b> and displace <b>113.1M litres/year</b> of diesel using existing 300 km LFP technology and daytime solar depot charging—before a single highway battery-swap corridor is even required.
+          </figcaption>
+        </figure>
+
+        <h3>Top 12 Divisional Battery-Swap &amp; Daytime-Solar Hub Candidates</h3>
+        <p>
+          Ranking all 1,065 bus stands by daily corridor-kilometres of long-distance routes (≥180 km) identifies the exact divisional nodes where co-locating automated 6-minute LFP swap bays with 1–4 MW daytime rooftop/canopy solar arrays delivers maximum network leverage:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank &amp; Divisional Stand</th>
+                <th class="num">Outgoing Routes</th>
+                <th class="num">Daily Departures</th>
+                <th class="num">Long-Corridor km/day</th>
+                <th class="num">Est. Swap Bays</th>
+                <th class="num">Target Depot Solar</th>
+              </tr>
+            </thead>
+            <tbody id="hubTableBody">
+              <!-- Hydrated dynamically from mahabus_ev.json -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 8 -->
+      <section class="sec" id="side-effects">
+        <h2>8. Environmental &amp; Public-Health Co-Benefits (Explicitly Secondary Side Effects)</h2>
+        <div class="callout side">
+          <span class="callout-title">Framing Principle: Side Effects, Not the Primary Sales Pitch</span>
+          In a developing economy where state transport corporations fight for every rupee of farebox recovery, climate rhetoric alone rarely survives a budget review. Every phase of the MahaBus roadmap above is justified strictly on <b>unit-cost savings, import substitution, and mechanical reliability</b>. The substantial environmental gains below arrive as <b>valuable secondary side effects</b> once the fiscal math works.
+        </div>
+        <ul>
+          <li><b>Diesel Forex &amp; Oil-Import Substitution:</b> Across the 3,884 mapped routes alone, full 20-year transition displaces roughly <b>179.6 million litres of diesel annually</b> (~₹1,650 crore/year in fuel spend, scaling toward ~330M+ litres/year across MSRTC’s entire unmapped fleet).</li>
+          <li><b>Net Carbon Reduction:</b> Even on India’s current ~70% coal electricity mix, high-efficiency electric bus drivetrains cut lifecycle CO₂ per km by ~55–62%. Paired with daytime captive solar charging (09:00–17:00), net well-to-wheel CO₂ avoidance rises to ~80–85% (~<b>300–400 kilotonnes CO₂/year</b> on the mapped corridors).</li>
+          <li><b>Zero Tailpipe PM₂.₅, NOₓ &amp; Acoustic Relief:</b> Eliminating black diesel plumes inside crowded MSRTC bus stands (Swargate, Dadar, Solapur, Nashik, Kolhapur) and along ecologically sensitive Sahyadri Ghat hairpins improves driver, passenger, and roadside-resident respiratory health while cutting cabin vibration and noise fatigue.</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 9 -->
+      <section class="sec" id="sources">
+        <h2>9. Verified Sources &amp; References</h2>
+        <ol class="ref-list">
+          <li>
+            <b>BloombergNEF (BNEF) Lithium-Ion Battery Price Survey (2025 &amp; 2026 Outlook):</b> Global pack average $108/kWh in 2025 (LFP ~$81–88/kWh), temporary 2026 uptick to $117/kWh (China ~$88/kWh, India ~$121/kWh), projected decline to <b>$88/kWh by 2030</b> and $71/kWh by 2035.
+            <span class="ref-src"><a href="https://about.bnef.com/insights/clean-transport/lithium-ion-battery-pack-prices-fall-to-108-per-kilowatt-hour-despite-rising-metal-prices-bloombergnef/" target="_blank" rel="noopener">about.bnef.com</a></span>
+          </li>
+          <li>
+            <b>WRI India — Electric Bus Total Cost of Ownership (TCO) Assessment:</b> Comprehensive 12m AC e-bus TCO modeling across Indian SRTUs (₹53–78/km depending on battery sizing 125–320 kWh and daily utilization).
+            <span class="ref-src"><a href="https://wri-india.org/publications" target="_blank" rel="noopener">wri-india.org</a></span>
+          </li>
+          <li>
+            <b>Ministry of Housing &amp; Urban Affairs (MoHUA) / CESL — PM-eBus Sewa Scheme Guidelines:</b> Central operational assistance of ₹24/km (12m), ₹22/km (9m), ₹20/km (7m) for up to 10 years under GCC wet-lease tenders; discovered L1 urban 12m rates ₹65–75/km.
+            <span class="ref-src"><a href="https://www.pib.gov.in/" target="_blank" rel="noopener">pib.gov.in / MoHUA</a></span>
+          </li>
+          <li>
+            <b>MSRTC Operational Disclosures &amp; e-Shivneri Mumbai–Pune Performance:</b> ~14,800–16,200 operational buses, ~4.0 km/L average diesel efficiency, and e-Shivneri GCC wet-lease rate near ~₹57/km vs. ₹70+/km corridor revenue.
+            <span class="ref-src"><a href="https://msrtc.maharashtra.gov.in/" target="_blank" rel="noopener">msrtc.maharashtra.gov.in</a></span>
+          </li>
+          <li>
+            <b>MERC / MSEDCL Multi-Year Tariff (MYT) Order 2025–2026:</b> EV charging tariff structure (₹6.85–9.26/kVAh) and enhanced Time-of-Day Solar Hours (09:00–17:00) rebate of ₹0.85/kWh.
+            <span class="ref-src"><a href="https://www.merc.gov.in/" target="_blank" rel="noopener">merc.gov.in</a></span>
+          </li>
+          <li>
+            <b>Indian Railways / Ministry of Railways Electrification Statistics (2025–2026):</b> ~99.6% broad-gauge electrification across 70,500+ RKM; diesel fuel usage reduced 63% from 293 crore L (FY15–16) to 108 crore L (FY24–25).
+            <span class="ref-src"><a href="https://indianrailways.gov.in/" target="_blank" rel="noopener">indianrailways.gov.in</a></span>
+          </li>
+          <li>
+            <b>Ministry of Heavy Industries — ACC Battery Storage PLI Status (2025–2026):</b> ₹18,100 crore outlay targeting 50 GWh domestic cell manufacturing; early commissioning ~1–2.5 GWh.
+            <span class="ref-src"><a href="https://heavyindustries.gov.in/" target="_blank" rel="noopener">heavyindustries.gov.in</a></span>
+          </li>
+          <li>
+            <b>MahaBus Primary Transit Datasets:</b> MSRTC timetables via <a href="https://github.com/reclaimchennai/India_GTFS" target="_blank" rel="noopener">reclaimchennai/India_GTFS</a> (Marathi OCR of 319/614 divisional PDFs + OSRM road shapes); municipal routes via <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL 1.0); intercity schedules via Zingbus.
+          </li>
+        </ol>
+      </section>
+    </article>
+  </div>
+
+  <script src="ev-paper.js"></script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MahaBus EV Transition (2026–2045) — MSRTC &amp; Maharashtra Electrification Layer</title>
+  <meta name="description" content="Interactive 20-year electric bus transition simulator across 3,884 Maharashtra routes (2,890 MSRTC + municipal &amp; intercity). Models 2030 LFP pricing, Western Ghats regen braking, daytime solar charging, battery swapping, and subsidized rural tradeoffs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ev.css">
+</head>
+<body>
+  <div class="shell" id="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">MahaBus</span>
+        <span class="brand-tag">EV TRANSITION</span>
+      </div>
+
+      <nav class="nav-pills" aria-label="MahaBus Views">
+        <a href="./">Network Map</a>
+        <a href="ev.html" class="active">EV Layer (2026–45)</a>
+        <a href="ev-paper.html">Research Paper</a>
+      </nav>
+
+      <div class="year-bar" aria-label="20-Year Phased Transition Scrubber">
+        <button class="pill-btn" id="btnPlayYear" title="Animate 20-year electrification rollout (Space)">Play</button>
+        <div class="year-readout">
+          <span class="year-lbl">YEAR</span>
+          <b id="yearVal">2030</b>
+        </div>
+        <input type="range" id="yearSlider" min="2026" max="2045" step="1" value="2030" aria-label="Target transition year">
+        <div class="seg" id="yearQuick">
+          <button data-yr="2026">26</button>
+          <button data-yr="2030" class="active">30</button>
+          <button data-yr="2035">35</button>
+          <button data-yr="2040">40</button>
+          <button data-yr="2045">45</button>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="pill-btn" id="btnTheme" title="Toggle Dark / Mineral Light theme">Light / Dark</button>
+        <button class="pill-btn accent" id="btnGuide" title="Methodology &amp; assumptions guide">? Guide</button>
+      </div>
+    </header>
+
+    <!-- DYNAMIC KPI RIBBON -->
+    <section class="kpi-strip" aria-label="Electrification Unit Economics KPIs">
+      <div class="kpi">
+        <span class="kl" id="kElecLbl">Electrified by 2030</span>
+        <b class="kv accent" id="kElec">—</b>
+        <span class="ks" id="kElecSub">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kl">Blended TCO (EV vs Diesel)</span>
+        <b class="kv" id="kTco">—</b>
+        <span class="ks" id="kTcoSub">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kl">Annual Net Savings</span>
+        <b class="kv good" id="kSave">—</b>
+        <span class="ks" id="kSaveSub">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kl">CapEx Gap &amp; Payback</span>
+        <b class="kv" id="kPayback">—</b>
+        <span class="ks" id="kPaybackSub">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kl" id="kRangeLbl">Within 300 km Range</span>
+        <b class="kv" id="kRange">—</b>
+        <span class="ks" id="kRangeSub">—</span>
+      </div>
+      <div class="kpi side-effect" title="Environmental benefits are secondary side effects of the economic &amp; operational transition">
+        <span class="kl">Side Effect: Diesel &amp; CO2</span>
+        <b class="kv" id="kSide">—</b>
+        <span class="ks" id="kSideSub">secondary co-benefit</span>
+      </div>
+    </section>
+
+    <!-- WORKSPACE -->
+    <main class="workspace">
+      <!-- MAP STAGE -->
+      <section class="map-stage" id="mapStage">
+        <canvas id="mapCanvas"></canvas>
+
+        <div class="map-toolbar">
+          <div class="chip-group" id="regionChips">
+            <button class="chip active" data-region="all">All MH</button>
+            <button class="chip" data-region="mmr_pune">Mumbai–Pune</button>
+            <button class="chip" data-region="ghats">Western Ghats</button>
+            <button class="chip" data-region="konkan">Konkan</button>
+            <button class="chip" data-region="marathwada">Marathwada</button>
+            <button class="chip" data-region="vidarbha">Vidarbha</button>
+          </div>
+
+          <div class="chip-group" id="phaseChips">
+            <button class="chip active" data-phase="0">All Phases</button>
+            <button class="chip" data-phase="1"><span class="dot" style="background:var(--p1)"></span>P1 26–29</button>
+            <button class="chip" data-phase="2"><span class="dot" style="background:var(--p2)"></span>P2 30–34</button>
+            <button class="chip" data-phase="3"><span class="dot" style="background:var(--p3)"></span>P3 35–39</button>
+            <button class="chip" data-phase="4"><span class="dot" style="background:var(--p4)"></span>P4 40–45</button>
+          </div>
+
+          <div class="chip-group" id="overlayChips">
+            <button class="chip" id="btnMsrtcOnly" title="Focus exclusively on MSRTC's 2,890 routes">MSRTC Only</button>
+            <button class="chip" id="btnGhatOnly" title="Highlight the 717 Sahyadri / Western Ghats hill corridors">Ghat Advantage (717)</button>
+            <button class="chip active" id="btnSwapHubs" title="Show top 18 optimal Battery-Swap &amp; Daytime-Solar Depot hubs">Swap &amp; Solar Hubs</button>
+          </div>
+        </div>
+
+        <div class="zoom-stack">
+          <button id="btnZoomIn" title="Zoom in">+</button>
+          <button id="btnZoomOut" title="Zoom out">−</button>
+          <button id="btnZoomFit" title="Fit Maharashtra">⤢</button>
+          <button id="btnClearSel" title="Clear route/hub selection (Esc)" hidden>✕</button>
+        </div>
+
+        <div class="selection-banner" id="selBanner" hidden></div>
+
+        <!-- 4-Phase Rollout Progress Dock -->
+        <div class="phase-dock" title="Click a phase column to filter or inspect that rollout stage">
+          <div class="dock-head">
+            <span>20-Year Phased Fleet Share</span>
+            <span class="mono" id="dockYearPct">—</span>
+          </div>
+          <div class="phase-bars" id="phaseBars"></div>
+        </div>
+
+        <!-- Map Legend -->
+        <div class="map-legend">
+          <span class="leg"><i style="background:var(--p1)"></i>P1 Trunk/Ghat</span>
+          <span class="leg"><i style="background:var(--p2)"></i>P2 2030 LFP</span>
+          <span class="leg"><i style="background:var(--p3)"></i>P3 Rural Swap</span>
+          <span class="leg"><i style="background:var(--p4)"></i>P4 Long-Haul</span>
+          <span class="leg"><i class="diesel-line"></i>Still Diesel</span>
+          <span class="leg"><i class="diamond"></i>Swap/Solar Hub</span>
+        </div>
+
+        <div class="tooltip" id="mapTip" hidden></div>
+      </section>
+
+      <!-- RIGHT ANALYTICAL PANEL -->
+      <aside class="side-panel">
+        <nav class="panel-tabs" id="panelTabs">
+          <button data-tab="econ" class="active">Economics &amp; Tradeoffs</button>
+          <button data-tab="queue">Phase Queue</button>
+          <button data-tab="hubs">Swap Hubs &amp; Proof</button>
+        </nav>
+
+        <!-- TAB 1: ECONOMICS & TRADEOFFS -->
+        <div class="tab-pane" id="pane-econ">
+          <div class="econ-body">
+            <div class="preset-row" id="scenarioPresets">
+              <button class="preset-btn active" data-preset="base2030">
+                <b>2030 Base Case</b>
+                <span>₹96L EV · Blended Solar · 300 km</span>
+              </button>
+              <button class="preset-btn" data-preset="today2026">
+                <b>2026 Today (P1)</b>
+                <span>₹1.35 Cr EV · Grid ₹7.8 · Trunks</span>
+              </button>
+              <button class="preset-btn" data-preset="rural2035">
+                <b>Rural Cost-Conscious</b>
+                <span>BaaS Swap + 20m Halt + Daytime Solar</span>
+              </button>
+              <button class="preset-btn" data-preset="friction">
+                <b>Institutional Friction</b>
+                <span>+20% tender inertia &amp; leakage stress</span>
+              </button>
+            </div>
+
+            <!-- Live Cost & Range Levers -->
+            <div class="card">
+              <div class="card-h">
+                <h3>MSRTC Unit-Economics Levers</h3>
+                <span class="tag" id="capexGapTag">Gap: +₹48L</span>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <span>EV Bus Price (12m LFP, CapEx)</span>
+                  <b id="valEvCapex">₹96 Lakh</b>
+                </div>
+                <input type="range" id="slEvCapex" min="65" max="155" step="1" value="96">
+                <div class="ctrl-hint">
+                  <span>Local Diesel Bus: ₹48L (Tata/Leyland)</span>
+                  <span>2026: ₹135L · 2030: ₹96L · 2035: ₹78L</span>
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <span>Effective EV Range (Usable)</span>
+                  <b id="valRange">300 km</b>
+                </div>
+                <input type="range" id="slRange" min="220" max="450" step="10" value="300">
+                <div class="ctrl-hint">
+                  <span>Baseline: 300 km (~320 kWh LFP)</span>
+                  <span id="rangeFitHint">84.0% of routes fit</span>
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <span>Diesel Price (Maharashtra)</span>
+                  <b id="valDiesel">₹92 / L</b>
+                </div>
+                <input type="range" id="slDiesel" min="80" max="115" step="1" value="92">
+                <div class="ctrl-hint">
+                  <span>MSRTC avg: 4.0 km/L (3.3 on Ghats)</span>
+                  <span id="dieselFuelHint">₹23.0/km fuel</span>
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <span>Depot Electricity Tariff</span>
+                  <b id="valTariff">₹5.4 / kWh</b>
+                </div>
+                <input type="range" id="slTariff" min="3.5" max="10.0" step="0.1" value="5.4">
+                <div class="mini-pills" id="tariffPresets">
+                  <button data-t="7.8">MSEDCL Grid ₹7.8</button>
+                  <button data-t="5.4" class="active">Blend ₹5.4</button>
+                  <button data-t="4.2">Day Solar ₹4.2</button>
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <div class="ctrl-top">
+                  <span>Governance / Procurement Friction</span>
+                  <b id="valFriction">5%</b>
+                </div>
+                <input type="range" id="slFriction" min="0" max="25" step="1" value="5">
+                <div class="ctrl-hint">
+                  <span>Models legacy tender inertia, delays &amp; leakage</span>
+                  <span>Applies to EV CapEx &amp; depot ops</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Indian Cost-Conscious Tradeoffs -->
+            <div class="card">
+              <div class="card-h">
+                <h3>Indian Tradeoffs &amp; Synergies</h3>
+                <span class="tag">Unlock Subsidized Routes</span>
+              </div>
+              <div class="toggle-list">
+                <label class="tgl">
+                  <input type="checkbox" id="tgSolar" checked>
+                  <div class="tgl-txt">
+                    <b>Daytime Solar Depot Charging (09:00–17:00)</b>
+                    <span>Captive depot PV + MSEDCL ₹0.85/kWh ToD solar rebate cuts off-peak energy cost ~22%.</span>
+                  </div>
+                </label>
+                <label class="tgl">
+                  <input type="checkbox" id="tgSwap">
+                  <div class="tgl-txt">
+                    <b>Battery Swapping / BaaS at Divisional Hubs</b>
+                    <span>Decouples battery (~34% CapEx) into ₹4.4/km swap fee; unlocks 300–480 km corridors in 6-min stops.</span>
+                  </div>
+                </label>
+                <label class="tgl">
+                  <input type="checkbox" id="tgChai" checked>
+                  <div class="tgl-txt">
+                    <b>20-Min Refreshment Halt + 190 kWh Rural Pack</b>
+                    <span>Accepted Indian highway chai-stop adds +75 km range and trims rural bus CapEx ~22%.</span>
+                  </div>
+                </label>
+                <label class="tgl">
+                  <input type="checkbox" id="tgSecondLife" checked>
+                  <div class="tgl-txt">
+                    <b>2nd-Life Cascaded Trunk Batteries</b>
+                    <span>8-yr-old trunk LFP packs (~75% SoH) cascade to low-km rural depots at ~35% residual cost.</span>
+                  </div>
+                </label>
+                <label class="tgl">
+                  <input type="checkbox" id="tgGhat" checked>
+                  <div class="tgl-txt">
+                    <b>Western Ghats Regen Braking &amp; Wear Advantage</b>
+                    <span>~18% net energy recovery + eliminates burnt clutches &amp; brake fade across 717 hill routes.</span>
+                  </div>
+                </label>
+                <label class="tgl">
+                  <input type="checkbox" id="tgGcc">
+                  <div class="tgl-txt">
+                    <b>PM-eBus Sewa / GCC Wet-Lease (₹24/km Support)</b>
+                    <span>Applies central urban/GCC assistance on municipal &amp; eligible trunk routes; shifts CapEx off MSRTC books.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 12-Year Cumulative Cashflow Chart -->
+            <div class="card">
+              <div class="card-h">
+                <h3>12-Year Lifecycle Cost / Bus (₹ Lakh)</h3>
+                <span class="tag" id="breakevenTag">Breakeven: —</span>
+              </div>
+              <svg id="cashflowSvg" class="chart-svg" viewBox="0 0 380 148" aria-label="12-year Diesel vs EV cumulative cost chart"></svg>
+            </div>
+
+            <!-- TCO Breakdown Bars -->
+            <div class="card">
+              <div class="card-h">
+                <h3>Cost per km Breakdown (Diesel vs EV)</h3>
+                <span class="tag" id="tcoDeltaTag">—</span>
+              </div>
+              <div id="tcoStack"></div>
+              <div class="stack-legend">
+                <span><i style="background:#F59E0B"></i>Fuel / Energy</span>
+                <span><i style="background:#818CF8"></i>Maintenance</span>
+                <span><i style="background:#64748B"></i>Amortized CapEx / BaaS</span>
+              </div>
+            </div>
+
+            <!-- Honest Disclaimer & Link to Paper -->
+            <div class="caveat-box">
+              <b>Data Disclaimer:</b> MSRTC routes (2,890) derive from OCR of 319 legible pages out of 614 divisional timetable PDFs (<code>reclaimchennai/India_GTFS</code>) with OSRM road-distance estimates; municipal routes (BEST/TMT/PMPML) come from OpenStreetMap and intercity private schedules from Zingbus. Fleet counts and TCO are <b>reasonably indicative, not exhaustively audited</b>.
+              <div style="margin-top:7px;">
+                <a href="ev-paper.html" class="pill-btn accent" style="display:inline-block;text-decoration:none;">Read Full Research Paper &amp; Sources →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PHASE QUEUE & INSPECTOR -->
+        <div class="tab-pane" id="pane-queue" hidden>
+          <div class="queue-pane">
+            <div id="routeDossier" class="dossier" hidden></div>
+            <div class="filter-box">
+              <input type="search" id="searchInput" placeholder="Search origin, destination, Ghat pass (e.g. Pune Mumbai, Lonavala)…" autocomplete="off">
+              <div class="filter-row">
+                <label><input type="checkbox" id="chkViableOnly"> Net-positive TCO only</label>
+                <select id="sortSelect" aria-label="Sort routes">
+                  <option value="score">Sort: Readiness Score</option>
+                  <option value="payback">Sort: Fastest Payback</option>
+                  <option value="save">Sort: Net Saving ₹/km</option>
+                  <option value="buses">Sort: Buses Required</option>
+                  <option value="dist">Sort: Distance</option>
+                  <option value="ghat">Sort: Ghat Corridors First</option>
+                </select>
+              </div>
+            </div>
+            <div class="list-meta">
+              <span id="listCount">—</span>
+              <span class="muted">Click any route to inspect TCO</span>
+            </div>
+            <div class="route-list" id="routeList"></div>
+            <div class="pager" id="pager" hidden>
+              <button class="pill-btn" id="btnMore">Load more routes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SWAP HUBS & REAL-WORLD BENCHMARKS -->
+        <div class="tab-pane" id="pane-hubs" hidden>
+          <div class="hubs-body">
+            <div class="card">
+              <div class="card-h">
+                <h3>Top 18 Swap &amp; Solar Depot Hubs</h3>
+                <span class="tag">Click to zoom</span>
+              </div>
+              <p class="muted" style="margin:0 0 8px;font-size:11.3px;">
+                Ranked by daily corridor-km of ≥180 km routes terminating at each bus stand — ideal sites for automated 6-min LFP swap stations + daytime captive solar arrays.
+              </p>
+              <div id="hubList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h3>Real-World Anchors &amp; Parallels</h3>
+                <span class="tag">Verified 2025–2026</span>
+              </div>
+              <div class="bench-list">
+                <div class="bench-item">
+                  <b>Mumbai–Pune e-Shivneri Proof:</b> MSRTC's AC electric wet-lease operates at ~<b>₹57/km</b> GCC cost against <b>₹70+/km</b> revenue — proving high-predictability trunk electrification is already cash-positive today.
+                </div>
+                <div class="bench-item">
+                  <b>Indian Railways Precedent:</b> Broad-gauge electrification hit ~<b>99.6%</b> by mid-2026, slashing railway diesel burn by <b>63%</b> (293 → 108 crore L/yr). Fixed schedules + high asset utilization made high CapEx self-liquidating.
+                </div>
+                <div class="bench-item">
+                  <b>China LFP Scale vs. India Reality:</b> BNEF tracks global battery packs from <b>$108/kWh</b> (2025, LFP ~$81) to <b>$88/kWh</b> by 2030. India's ₹18,100 Cr ACC PLI (50 GWh target) has only ~1–2.5 GWh active — so locally made Indian diesel buses (~₹48L) still enjoy a massive CapEx lead over e-buses assembled locally from imported cells (~₹96L–₹1.35 Cr), bridged <i>only</i> by fuel &amp; maintenance savings.
+                </div>
+                <div class="bench-item">
+                  <b>Institutional Bottlenecks:</b> The hardest barrier is not battery physics — it is legacy depot resistance, diesel-pilferage rent-seeking, tender delays, and slow grid-transformer upgrades. Use the <i>Governance Friction</i> slider in Tab 1 to stress-test this explicitly.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- METHODOLOGY & GUIDE MODAL -->
+  <div class="modal-bg" id="guideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="mono kicker">MAHABUS EV TRANSITION · METHODOLOGY</span>
+          <h2 id="guideHeading">How the 20-Year EV Simulation Works</h2>
+        </div>
+        <button class="pill-btn" id="btnGuideClose">✕ Close</button>
+      </div>
+      <p class="modal-lead">
+        This layer evaluates all <b>3,884 Maharashtra bus routes</b> (~<b>8,240 estimated buses</b>, <b>2.25M km/day</b>) from <b>MSRTC's economic point of view</b> over 2026–2045. Economics, predictability, and Ghat physics drive the transition; environmental gains are reported strictly as secondary side effects.
+      </p>
+      <div class="modal-grid">
+        <div class="m-box">
+          <h3>4-Phase Rollout Logic</h3>
+          <ul>
+            <li><b>Phase 1 (2026–29):</b> High-frequency trunks (Mumbai–Pune class), frequent Western Ghats corridors, and municipal urban depots (BEST/TMT/PMPML) — 42.8% of fleet.</li>
+            <li><b>Phase 2 (2030–34):</b> Moderate-frequency ≤300 km routes unlocked by 2030 LFP pricing (~₹96L) + daytime solar depot charging — 27.9% of fleet.</li>
+            <li><b>Phase 3 (2035–39):</b> Low-fare subsidized rural routes made viable via 190 kWh packs + 20-min chai-stop charging, BaaS swapping, and 2nd-life cascaded packs — 15.2% of fleet.</li>
+            <li><b>Phase 4 (2040–45):</b> Long-haul (&gt;300 km) corridors via highway swap stations &amp; next-gen LMFP — 14.1% of fleet.</li>
+          </ul>
+        </div>
+        <div class="m-box">
+          <h3>Interactive Controls</h3>
+          <ul>
+            <li><b>Year Scrubber (2026–2045):</b> Watch Maharashtra's bus corridors electrify step by step; press <kbd>Space</kbd> to animate.</li>
+            <li><b>Tradeoff Switches:</b> Toggle Daytime Solar, Battery Swapping (BaaS), 20-min Halt Charging, Ghat Regen, and Governance Friction to see live TCO &amp; payback impact across all 3,884 routes.</li>
+            <li><b>Click Map Corridors or Diamond Hubs:</b> Inspect exact per-route Diesel vs. EV ₹/km economics or divisional swap-hub sizing.</li>
+            <li><b>Research Paper:</b> Click <i>Research Paper</i> in the top bar for the full sourced monograph &amp; printable PDF view.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="modal-note">
+        <b>Caveat on data completeness:</b> MSRTC routes come from OCR of 319 legible pages of 614 divisional timetable PDFs (<code>reclaimchennai/India_GTFS</code>) plus OSRM road estimates; municipal routes come from OSM and intercity schedules from Zingbus. Figures are reasonably indicative for strategic planning, not an official MSRTC ledger audit.
+      </p>
+    </div>
+  </div>
+
+  <script src="ev.js"></script>
+</body>
+</html>
